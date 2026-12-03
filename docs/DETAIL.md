@@ -44,16 +44,22 @@ plugin works across projects without pointing at a specific one.
 
 ## Paths and upgrades
 
-Nothing is machine-specific. Each path is resolved when the plugin loads:
+Nothing is machine-specific. Each path is resolved when the plugin loads, from
+`~/.summer/runtime.json`:
 
 | Where | Resolves from |
 |---|---|
-| `summer-engine-mcp` → `command` | `process.execPath`, the Node already running DSH |
-| `summer-engine-mcp` → `args` | `cli` from `~/.summer/runtime.json` |
+| `summer-engine-mcp` → `command` | `node`, the Node that ships with Summer |
+| `summer-engine-mcp` → `args` | `cli` from the same file |
 | `summer-engine-gate` → `skillsRoot` | `library/skills` beside that `cli` |
 
-Summer updates its own `runtime.json`, so an upgrade needs no action here. If `runtime.json` cannot
-be read, the expressions yield an empty string and the MCP row simply does not start.
+Each value is checked with `fs.existsSync` before use. Summer updates its own `runtime.json`, so an
+upgrade needs no action here; if the file cannot be read, the expressions yield an empty string and
+the MCP row simply does not start.
+
+`process.execPath` is deliberately not used: DSH Desktop runs under Electron, so it points at the
+DSH application binary rather than a Node executable.
+
 
 ## Troubleshooting
 

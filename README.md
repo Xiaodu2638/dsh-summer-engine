@@ -61,12 +61,19 @@ so the same package works on any machine where Summer Engine is installed:
 
 | Field | Resolved from |
 |---|---|
-| `command` | `process.execPath` — the Node already running DSH, never pinned |
-| `args` | `cli` read from `~/.summer/runtime.json` |
+| `command` | `node` from `~/.summer/runtime.json` — Summer's own Node |
+| `args` | `cli` from the same file |
 | `skillsRoot` | `library/skills` beside that `cli` path |
 
-If `runtime.json` is missing or unreadable the expressions return an empty string, so the MCP row
-fails to start quietly while the rest of the profile keeps working.
+Both values are validated with `fs.existsSync` before use, so a missing or stale `runtime.json`
+yields an empty string and the MCP row fails to start quietly while the rest of the profile keeps
+working.
+
+> **Why not `process.execPath`?** DSH Desktop runs under Electron, so `process.execPath` is the
+> DSH application binary (`DSH NEXT.exe`), not a Node executable — spawning it starts a second DSH
+> window that exits immediately. Summer ships a matching Node next to its CLI and records both in
+> `runtime.json`, which is what this bundle reads.
+
 
 ## When Summer updates
 
