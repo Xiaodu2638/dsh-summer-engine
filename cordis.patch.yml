@@ -1,0 +1,37 @@
+# Summer Engine for DeepSeek Harness.
+#
+# Two rows:
+#   1. the MCP client for the Summer editor (project-agnostic: no --project here,
+#      the server attaches to whichever editor instance is running);
+#   2. the gate plugin that adds /summer, guards the MCP tools per project, and
+#      serves the Summer skill library only for enabled projects.
+#
+# Absolute paths below come from ~/.summer/runtime.json. If Summer updates its
+# runtime, read that file and update `command` / `args` / `skillsRoot` here.
+
+- insert:
+    - id: summer-engine-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: summer
+        transport: stdio
+        # DSH's own bundled Node: has no version segment in its path.
+        command: 'C:\Program Files\DSH NEXT\resources\runtime\x64\primary-runtime\dependencies\node\bin\node.exe'
+        args:
+          - 'C:\Users\Sleepydu\.summer\runtime\cli\node_modules\summer-engine\dist\bin\summer.js'
+          - 'mcp'
+        startupTimeoutMs: 30000
+        # Export, play and screenshot operations exceed the 60s default.
+        toolCallTimeoutMs: 180000
+        # A closed or missing Summer editor must never break the whole profile.
+        failOnStartupError: false
+        reconnect:
+          enabled: true
+          maxAttempts: 3
+
+    - id: summer-engine-gate
+      name: './index.js'
+      config:
+        skillsRoot: 'C:\Users\Sleepydu\.summer\runtime\cli\node_modules\summer-engine\library\skills'
+        markerFile: '.dsh/summer.json'
+        toolPrefix: 'mcp__summer__'

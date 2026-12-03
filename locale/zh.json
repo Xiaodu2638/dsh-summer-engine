@@ -1,0 +1,10 @@
+{
+  "meta": {
+    "title": "Summer Engine",
+    "description": "把 DeepSeek Harness 接到正在运行的 Summer Engine 编辑器：提供编辑器 MCP 工具和 Summer 的游戏开发技能库，并用 /summer 按项目开启。",
+    "detail": "docs/DETAIL.md"
+  },
+  "command": {
+    "summer": "在当前项目启用、关闭或查看 Summer Engine 状态"
+  }
+}

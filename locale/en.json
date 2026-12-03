@@ -1,0 +1,10 @@
+{
+  "meta": {
+    "title": "Summer Engine",
+    "description": "Connects DeepSeek Harness to a running Summer Engine editor: its MCP tools plus the Summer game-dev skill library, switched on per project with /summer.",
+    "detail": "docs/DETAIL.md"
+  },
+  "command": {
+    "summer": "Enable, disable, or inspect Summer Engine for the current project"
+  }
+}
