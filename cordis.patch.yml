@@ -1,13 +1,13 @@
 # Summer Engine for DeepSeek Harness.
 #
-# Two rows:
-#   1. the MCP client for the Summer editor (project-agnostic: no --project here,
-#      the server attaches to whichever editor instance is running);
-#   2. the gate plugin that adds /summer, guards the MCP tools per project, and
-#      serves the Summer skill library only for enabled projects.
+# Nothing here is machine-specific. Every path is resolved at load time from
+# ~/.summer/runtime.json, which Summer's own CLI maintains, so a clone works
+# on any machine with Summer Engine installed.
 #
-# Absolute paths below come from ~/.summer/runtime.json. If Summer updates its
-# runtime, read that file and update `command` / `args` / `skillsRoot` here.
+# Two rows:
+#   1. the MCP client for the Summer editor (project-agnostic: no --project
+#      here, so the server attaches to whichever editor instance is running);
+#   2. the gate plugin behind /summer, the tool guard, and the skill provider.
 
 - insert:
     - id: summer-engine-mcp
@@ -15,10 +15,11 @@
       config:
         serverName: summer
         transport: stdio
-        # DSH's own bundled Node: has no version segment in its path.
-        command: 'C:\Program Files\DSH NEXT\resources\runtime\x64\primary-runtime\dependencies\node\bin\node.exe'
+        # Runs the Summer CLI with the very Node already running DSH, so no
+        # Node path has to be guessed or pinned.
+        command: !!js process.execPath
         args:
-          - 'C:\Users\Sleepydu\.summer\runtime\cli\node_modules\summer-engine\dist\bin\summer.js'
+          - !!js (function(){var g=process.getBuiltinModule,fs=g('node:fs'),path=g('node:path'),os=g('node:os');var c=[path.join(os.homedir(),'.summer','runtime.json'),path.join(process.env.LOCALAPPDATA||path.join(os.homedir(),'AppData','Local'),'SummerEngine','runtime.json')];for(var i=0;i<c.length;i++){try{var j=JSON.parse(fs.readFileSync(c[i],'utf8'));if(j&&j.cli)return j.cli}catch(e){}}return ''})()
           - 'mcp'
         startupTimeoutMs: 30000
         # Export, play and screenshot operations exceed the 60s default.
@@ -32,6 +33,6 @@
     - id: summer-engine-gate
       name: './index.js'
       config:
-        skillsRoot: 'C:\Users\Sleepydu\.summer\runtime\cli\node_modules\summer-engine\library\skills'
+        skillsRoot: !!js (function(){var g=process.getBuiltinModule,fs=g('node:fs'),path=g('node:path'),os=g('node:os');try{var j=JSON.parse(fs.readFileSync(path.join(os.homedir(),'.summer','runtime.json'),'utf8'));return path.join(path.resolve(path.dirname(j.cli),'..','..'),'library','skills')}catch(e){return ''}})()
         markerFile: '.dsh/summer.json'
         toolPrefix: 'mcp__summer__'

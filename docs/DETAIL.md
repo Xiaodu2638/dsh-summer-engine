@@ -42,29 +42,30 @@ Summer version. A disabled project pays no discovery cost.
 A running Summer Engine editor. The MCP tools talk to whichever editor instance is open, so the
 plugin works across projects without pointing at a specific one.
 
-## When Summer updates
+## Paths and upgrades
 
-This bundle stores absolute paths taken from `~/.summer/runtime.json`:
+Nothing is machine-specific. Each path is resolved when the plugin loads:
 
-| Where | Field |
+| Where | Resolves from |
 |---|---|
-| `cordis.patch.yml` → `summer-engine-mcp` | `command` (Node), `args` (Summer's CLI) |
-| `cordis.patch.yml` → `summer-engine-gate` | `skillsRoot` |
+| `summer-engine-mcp` → `command` | `process.execPath`, the Node already running DSH |
+| `summer-engine-mcp` → `args` | `cli` from `~/.summer/runtime.json` |
+| `summer-engine-gate` → `skillsRoot` | `library/skills` beside that `cli` |
 
-If Summer's runtime layout changes, read `~/.summer/runtime.json` and update those three values.
-No code change is needed. A wrong path makes the MCP row fail to start, which surfaces as missing
-`mcp__summer__*` tools rather than a broken profile.
+Summer updates its own `runtime.json`, so an upgrade needs no action here. If `runtime.json` cannot
+be read, the expressions yield an empty string and the MCP row simply does not start.
 
 ## Troubleshooting
 
 - **Tools listed but every call fails** — the editor is not running. Start Summer Engine; the
   client reconnects.
-- **No `mcp__summer__*` tools at all** — the MCP row did not start. Check that the Node and CLI
-  paths above still exist.
+- **No `mcp__summer__*` tools at all** — the MCP row did not start. Check that
+  `~/.summer/runtime.json` exists and its `cli` path points at a real file.
 - **`/summer on` says it cannot determine the directory** — the session has no working directory
   yet. Open a project folder in the session first.
 - **Skills did not appear after `/summer on`** — the catalog refreshes on the next model step;
   start a new turn.
+
 
 ## Limitations
 

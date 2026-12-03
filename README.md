@@ -56,21 +56,30 @@ dsh plugin install /absolute/path/to/dsh-summer-engine
 
 Or add the directory through **Plugins → Add plugin** in the DSH desktop app.
 
-Then adjust the absolute paths in [`cordis.patch.yml`](cordis.patch.yml). Authoritative values live
-in `~/.summer/runtime.json`:
+**No configuration needed.** [`cordis.patch.yml`](cordis.patch.yml) resolves every path at load time,
+so the same package works on any machine where Summer Engine is installed:
 
-| Field | Taken from |
+| Field | Resolved from |
 |---|---|
-| `command` | DSH's bundled Node. Set `node` from `runtime.json` instead if you prefer Summer's. |
-| `args` | `cli` from `runtime.json` |
-| `skillsRoot` | The `skills` directory beside that `cli` path |
+| `command` | `process.execPath` — the Node already running DSH, never pinned |
+| `args` | `cli` read from `~/.summer/runtime.json` |
+| `skillsRoot` | `library/skills` beside that `cli` path |
+
+If `runtime.json` is missing or unreadable the expressions return an empty string, so the MCP row
+fails to start quietly while the rest of the profile keeps working.
 
 ## When Summer updates
 
-If Summer's runtime layout changes, read `~/.summer/runtime.json` again and update those three
-values. No code change is needed. A wrong path makes the MCP row fail to start, which surfaces as
-missing `mcp__summer__*` tools rather than a broken profile — `failOnStartupError` is `false` on
-purpose so a closed editor never takes the whole profile down.
+Nothing to do. Paths come from Summer's own `runtime.json`, which its CLI rewrites on upgrade. A
+stale or missing entry surfaces as missing `mcp__summer__*` tools rather than a broken profile —
+`failOnStartupError` is `false` on purpose so a closed editor never takes the whole profile down.
+
+To confirm resolution, check the running MCP row, or evaluate the same expression yourself:
+
+```bash
+node -e "const os=require('os'),fs=require('fs'),p=require('path');console.log(JSON.parse(fs.readFileSync(p.join(os.homedir(),'.summer','runtime.json'),'utf8')).cli)"
+```
+
 
 ## How it works
 
