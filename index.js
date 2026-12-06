@@ -307,17 +307,16 @@ export function apply(ctx, config) {
     }),
   )
 
-  // Re-scan when the marker changes underneath us.
-  disposers.push(
-    ctx.effect(() => {
-      const onMarkerChange = () => {
-        skillCache = undefined
-        invalidateSkills()
-      }
-      const handle = ctx.on?.('skills/change', onMarkerChange)
-      return () => handle?.()
-    }),
-  )
+  // NOTE: deliberately no `skills/change` listener here.
+  //
+  // Calling control.invalidate() from inside a `skills/change` handler re-emits
+  // that same event, which re-enters this handler: an unbounded recursion that
+  // overflows the stack and corrupts the skill registry (observed as
+  // "skills/change listener threw: RangeError: Maximum call stack size exceeded").
+  //
+  // Invalidation is already owned by the /summer command, which calls
+  // invalidateSkills() exactly once per toggle. External marker edits are picked
+  // up on the next list() because markerState() reads the file on every call.
 
   return () => {
     for (const dispose of disposers) {
